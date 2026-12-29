@@ -136,6 +136,9 @@ const server = createServer(async (req, res) => {
       res.setHeader(name, value);
     }
     const path = req.url.split('?')[0];
+    // HEAD on a page is GET without the body, which node leaves out by itself. Uptime monitors
+    // ask this way; without it HEAD /login redirects to itself.
+    if (req.method === 'HEAD' && !path.startsWith('/api/')) req.method = 'GET';
 
     if (auth.on && !isOpenPath(req.method, path) && !signedIn(req)) {
       if (path.startsWith('/api/')) return json(res, 401, { error: 'Log in first.' });
